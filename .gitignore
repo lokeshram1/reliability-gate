@@ -1,0 +1,25 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+
+# Runtime output
+*.log
+logs/
+tmp/
+temp/
+
+# Generated reports and local artifacts
+reports/generated/
+*.local.json
+.DS_Store
+Thumbs.db
