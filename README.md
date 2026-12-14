@@ -24,6 +24,10 @@ Open http://localhost:4173.
 
 The evaluator calls the public Render API configured in `config.js`. It first checks `/api/health`, then calls `/api/evaluate`. If the backend is unavailable, the dashboard automatically falls back to demo mode. To call a real OpenAI-compatible model, set `MODEL_API_KEY`, and optionally `MODEL_BASE_URL` and `MODEL_NAME`, on Render. Keys are read only on the server and are never committed or sent to the browser.
 
+### Controlled live model
+
+The first live provider is OpenAI using `gpt-4o-mini`. Configure `MODEL_API_KEY` and `MODEL_NAME=gpt-4o-mini` only in Render environment variables. The backend response exposes evaluation metadata, never the API key.
+
 For the Vercel frontend deployment, `vercel.json` explicitly serves the dashboard assets as static files. The Node evaluation server is reserved for the later Render backend deployment.
 
 ## Backend deployment
