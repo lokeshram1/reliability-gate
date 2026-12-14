@@ -26,6 +26,10 @@ The evaluator runs in demo mode by default. To call a real OpenAI-compatible mod
 
 For the Vercel frontend deployment, `vercel.json` explicitly serves the dashboard assets as static files. The Node evaluation server is reserved for the later Render backend deployment.
 
+## Backend deployment
+
+`render.yaml` defines the Node backend as a small web service with `/api/health` as its health check. After deployment, set the Vercel frontend's evaluation endpoint to the Render service URL when the backend is ready.
+
 ## Demo flow
 
 1. Open **Overview** to see the v1.4 release decision.
