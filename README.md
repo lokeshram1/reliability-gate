@@ -24,6 +24,8 @@ Open http://localhost:4173.
 
 The evaluator runs in demo mode by default. To call a real OpenAI-compatible model, set `MODEL_API_KEY`, and optionally `MODEL_BASE_URL` and `MODEL_NAME`, before starting the server. Keys are read only on the server and are never committed.
 
+For the Vercel frontend deployment, `vercel.json` explicitly serves the dashboard assets as static files. The Node evaluation server is reserved for the later Render backend deployment.
+
 ## Demo flow
 
 1. Open **Overview** to see the v1.4 release decision.
