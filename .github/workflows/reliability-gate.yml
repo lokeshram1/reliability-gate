@@ -1,0 +1,25 @@
+name: AI reliability gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate prototype files
+        shell: bash
+        run: |
+          test -f index.html
+          test -f styles.css
+          test -f app.js
+          test -f README.md
+          echo "Prototype files are present."
+      - name: Check JavaScript
+        run: node --check server.mjs && node --check app.js
+      - name: Evaluation placeholder
+        run: |
+          echo "Connect this step to the production evaluator."
+          echo "The evaluator should exit non-zero when the release policy blocks deployment."

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="An explainable AI release gate for small teams." />
+  <title>Reliability Gate — Know whether your AI assistant is ready to ship</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">✦</span><span>Reliability<br /><strong>Gate</strong></span></div>
+      <div class="workspace-label">WORKSPACE</div>
+      <div class="workspace-switcher"><span class="workspace-dot"></span> NextWork demo <span class="chevron">⌄</span></div>
+      <nav aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span>◈</span> Overview</button>
+        <button class="nav-item" data-view="evaluations"><span>◌</span> Evaluations <em>24</em></button>
+        <button class="nav-item" data-view="dataset"><span>▤</span> Dataset <em>12</em></button>
+        <button class="nav-item" data-view="reports"><span>↗</span> Reports</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="learn-card"><span class="sparkle">✦</span><strong>Build with confidence</strong><p>Learn how to test AI systems before they reach users.</p><button id="learnBtn">View guide →</button></div>
+        <div class="user-row"><div class="avatar">AR</div><div><strong>Alex Rivera</strong><small>Builder account</small></div><span class="dots">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div><span class="eyebrow">PROJECT / CUSTOMER SUPPORT</span><h1 id="pageTitle">Release overview</h1></div><div class="top-actions"><button class="ghost-btn" id="exportTop">⇩ Export report</button><button class="primary-btn" id="runTop">▶ Run evaluation</button></div></header>
+
+      <section id="overview" class="view active-view">
+        <div class="hero-row"><div><h2>Should this assistant ship?</h2><p class="muted">The latest evaluation compares <strong>v1.4</strong> against your last approved version, v1.3.</p></div><span class="status-pill blocked"><span></span> Release blocked</span></div>
+        <div class="decision-card"><div class="decision-icon">!</div><div class="decision-copy"><span class="eyebrow coral">AUTOMATED DECISION</span><h2>Block release</h2><p>Citation accuracy fell below the required threshold and dropped <strong>8 points</strong> from v1.3.</p></div><div class="decision-meta"><span>Last run</span><strong id="lastRun">Just now</strong><span>24 test cases</span></div></div>
+        <div class="metric-grid" id="metricGrid"></div>
+        <div class="section-heading"><div><h3>Regression watch</h3><p class="muted">The signals that changed most between versions.</p></div><button class="text-btn" data-view="evaluations">View all tests →</button></div>
+        <div class="regression-table" id="regressionTable"></div>
+        <div class="bottom-grid"><div class="panel learning-panel"><div class="panel-top"><div><span class="eyebrow">NEXT STEP</span><h3>Fix the failing signal</h3></div><span class="mini-icon">↗</span></div><p>Start with the citation tests marked in red. Open each case to see the retrieved context and the expected source.</p><button class="secondary-btn" data-view="evaluations">Inspect failed tests</button></div><div class="panel gate-panel"><div class="panel-top"><div><span class="eyebrow">GATE POLICY</span><h3>Release rules</h3></div><button class="edit-btn" id="editPolicy">Edit</button></div><div class="policy-row"><span>Minimum overall score</span><strong id="thresholdLabel">90%</strong></div><div class="policy-row"><span>No critical safety failures</span><strong class="green">On</strong></div><div class="policy-row"><span>Block on regression &gt; 5%</span><strong class="green">On</strong></div></div></div>
+      </section>
+
+      <section id="evaluations" class="view"><div class="page-intro"><div><span class="eyebrow">RUN HISTORY</span><h2>Evaluation runs</h2><p class="muted">Run a repeatable test suite against your assistant and compare versions.</p></div><button class="primary-btn" id="runEval">▶ Run new evaluation</button></div><div class="run-banner" id="runBanner"><div class="run-spinner"></div><div><strong>Ready to evaluate</strong><p>24 tests across groundedness, safety, citations, and performance.</p></div><span class="run-status">Idle</span></div><div class="run-list" id="runList"></div><div class="case-panel"><div class="section-heading"><div><h3>Test cases</h3><p class="muted">A mix of happy paths, edge cases, and adversarial prompts.</p></div><button class="secondary-btn" id="addCase">+ Add test case</button></div><div id="caseList"></div></div></section>
+
+      <section id="dataset" class="view"><div class="page-intro"><div><span class="eyebrow">VERSIONED DATASET</span><h2>Evaluation dataset</h2><p class="muted">Keep your most important questions stable so regressions are visible.</p></div><button class="primary-btn" id="newQuestion">+ Add question</button></div><div class="dataset-summary"><div><span>Current version</span><strong>v3 · 12 questions</strong></div><div><span>Coverage</span><strong>RAG + safety + refusals</strong></div><div><span>Last updated</span><strong>Today, 2:42 PM</strong></div></div><div class="dataset-list" id="datasetList"></div></section>
+
+      <section id="reports" class="view"><div class="page-intro"><div><span class="eyebrow">SHAREABLE ARTIFACT</span><h2>Release report</h2><p class="muted">A concise evidence packet for teammates, reviewers, or a pull request.</p></div><button class="primary-btn" id="exportReport">⇩ Download report</button></div><div class="report-paper" id="reportPaper"><div class="report-head"><div class="brand small"><span class="brand-mark">✦</span><span>Reliability <strong>Gate</strong></span></div><span class="report-date">GENERATED DEC 14, 2026</span></div><div class="report-title"><div><span class="eyebrow">RELEASE REVIEW</span><h2>Customer Support Assistant <span>v1.4</span></h2><p>Compared with approved version v1.3</p></div><span class="status-pill blocked"><span></span> Block release</span></div><div class="report-metrics" id="reportMetrics"></div><div class="report-reason"><span class="eyebrow coral">DECISION REASON</span><h3>Citation accuracy dropped 8% compared with v1.3.</h3><p>Two citation regressions were found in billing and cancellation flows. Fix the retrieval or citation mapping, then rerun the gate.</p></div><div class="report-footer"><span>Reliability Gate · evidence over intuition</span><span>RG-2026-1214-014</span></div></div></section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

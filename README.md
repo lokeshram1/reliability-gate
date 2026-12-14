@@ -1,0 +1,54 @@
+# Reliability Gate
+
+> An explainable AI release gate that helps small teams decide whether their assistant is safe, grounded, and reliable enough to deploy.
+
+Reliability Gate is a dependency-free frontend MVP for that release-decision workflow, designed for small teams and learner-builders shipping RAG apps, support bots, and tool-using agents.
+
+## Prototype capabilities
+
+- Approve or block an assistant version with an explainable decision.
+- Compare v1.4 against approved v1.3.
+- Track groundedness, citation accuracy, prompt-injection resistance, refusal accuracy, and latency.
+- Review a versioned evaluation dataset with adversarial cases.
+- Run a simulated repeatable evaluation.
+- Export a shareable release report.
+- Edit the minimum-score gate policy.
+
+## Run locally
+
+```bash
+npm start
+```
+
+Open http://localhost:4173.
+
+The evaluator runs in demo mode by default. To call a real OpenAI-compatible model, set `MODEL_API_KEY`, and optionally `MODEL_BASE_URL` and `MODEL_NAME`, before starting the server. Keys are read only on the server and are never committed.
+
+## Demo flow
+
+1. Open **Overview** to see the v1.4 release decision.
+2. Select **Evaluations** and run the simulated 24-test suite.
+3. Inspect the citation regressions and compare them with v1.3.
+4. Open **Dataset** to review RAG and adversarial questions.
+5. Open **Reports** and download the evidence summary.
+
+## Repository structure
+
+```text
+index.html                         Dashboard and product experience
+styles.css                         Responsive visual system
+app.js                             Demo data and interactions
+.github/workflows/reliability-gate.yml  CI entry point
+```
+
+## Production roadmap
+
+1. Replace the deterministic demo runner with OpenAI, Anthropic, Gemini, or Ollama adapters.
+2. Store datasets, runs, and approvals in Postgres with workspace auth.
+3. Add a GitHub App and CI command that exits non-zero when the gate blocks deployment.
+4. Attach retrieved chunks, citations, prompts, model, tokens, latency, and cost to every test.
+5. Add human approval records and immutable report URLs.
+
+## Why it fits NextWork
+
+The interface is visual, explainable, and hands-on: a learner can see a signal, inspect a failed test, understand the release decision, and extend the prototype into a real GitHub/LLM workflow.
