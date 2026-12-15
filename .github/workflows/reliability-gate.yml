@@ -1,25 +1,66 @@
-name: AI reliability gate
+name: Reliability Gate
 
 on:
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
-  evaluate:
+  reliability-gate:
+    name: Evaluate release readiness
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Validate prototype files
-        shell: bash
-        run: |
-          test -f index.html
-          test -f styles.css
-          test -f app.js
-          test -f README.md
-          echo "Prototype files are present."
-      - name: Check JavaScript
-        run: node --check server.mjs && node --check app.js
-      - name: Evaluation placeholder
-        run: |
-          echo "Connect this step to the production evaluator."
-          echo "The evaluator should exit non-zero when the release policy blocks deployment."
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Run Reliability Gate
+        id: gate
+        continue-on-error: true
+        run: npm run release-gate
+        env:
+          RELIABILITY_API_URL: https://reliability-gate.onrender.com
+          RELIABILITY_MIN_SCORE: 90
+          RELIABILITY_MAX_REGRESSION: 5
+
+      - name: Summarize result on pull request
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        env:
+          GATE_RESULT: ${{ steps.gate.outputs.result }}
+        with:
+          script: |
+            const result = JSON.parse(process.env.GATE_RESULT || '{}');
+            const body = [
+              `## Reliability Gate: ${result.decision || 'UNAVAILABLE'}`,
+              '',
+              `- Score: **${result.score ?? 'n/a'}%**`,
+              `- Baseline: **${result.baselineScore ?? 'n/a'}%** (${result.baseline || 'n/a'})`,
+              `- Mode: **${result.mode || 'unknown'}**`,
+              `- Persistence: **${result.persistence || 'unknown'}**`,
+              result.reasons?.length ? `- Reasons: ${result.reasons.join(' ')}` : '- Policy checks passed.',
+              result.historyUrl ? `- [View persisted evaluation history](${result.historyUrl})` : ''
+            ].filter(Boolean).join('\\n');
+            const {data: comments} = await github.rest.issues.listComments({owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number});
+            const existing = comments.find(comment => comment.user?.login === 'github-actions[bot]' && comment.body?.includes('Reliability Gate:'));
+            if (existing) await github.rest.issues.updateComment({owner: context.repo.owner, repo: context.repo.repo, comment_id: existing.id, body});
+            else await github.rest.issues.createComment({owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body});
+
+      - name: Enforce release policy
+        if: steps.gate.outcome == 'failure'
+        run: exit 1

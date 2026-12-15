@@ -13,6 +13,9 @@ Reliability Gate is a dependency-free frontend MVP for that release-decision wor
 - Run a simulated repeatable evaluation.
 - Persist evaluation runs and test results in Neon PostgreSQL when configured.
 - Store versioned evaluation datasets and expose a read-only evaluation history API.
+- Run a GitHub Actions release gate on pull requests.
+- Compare results against an approved baseline and fail policy violations.
+- Write a summarized result to the workflow and pull request.
 - Export a shareable release report.
 - Edit the minimum-score gate policy.
 
@@ -45,6 +48,12 @@ The read-only `GET /api/history` endpoint returns the latest saved runs, or `{ "
 
 For local fallback testing, leave `DATABASE_URL` unset. For database integration tests, set it in the local process only and run `RUN_DATABASE_TESTS=1 npm test`; these tests are skipped by default when no database is configured. The normal test suite is `npm test`, and syntax validation is `npm run check`.
 
+### GitHub CI/CD release gate
+
+The `.github/workflows/reliability-gate.yml` workflow runs on pull requests targeting `main` and can also be started manually. It runs `npm test`, calls the deployed evaluator, compares the result with `reliability-baseline.json`, writes a step summary, and posts or updates a concise PR comment. The default policy blocks when the score is below 90% or drops by more than 5 points. Configure `RELIABILITY_API_URL`, `RELIABILITY_MIN_SCORE`, and `RELIABILITY_MAX_REGRESSION` in the workflow if a different deployment or policy is needed.
+
+If Render or the evaluator is unavailable, the CI script uses the deterministic demo evaluator and still applies the release policy. The summary links to the persisted `/api/history` endpoint when available.
+
 For the Vercel frontend deployment, `vercel.json` explicitly serves the dashboard assets as static files. The Node evaluation server is reserved for the later Render backend deployment.
 
 ## Backend deployment
@@ -72,7 +81,7 @@ app.js                             Demo data and interactions
 
 1. Replace the deterministic demo runner with OpenAI, Anthropic, Gemini, or Ollama adapters.
 2. Add workspace authentication and approval records around the persisted Postgres runs.
-3. Add a GitHub App and CI command that exits non-zero when the gate blocks deployment.
+3. Add a GitHub App for repository installation and protected-branch administration.
 4. Attach retrieved chunks, citations, prompts, model, tokens, latency, and cost to every test.
 5. Add human approval records and immutable report URLs.
 
