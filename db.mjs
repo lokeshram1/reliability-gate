@@ -53,8 +53,14 @@ CREATE TABLE IF NOT EXISTS release_decisions (
   run_id TEXT NOT NULL REFERENCES evaluation_runs(run_id) ON DELETE CASCADE,
   decision TEXT NOT NULL CHECK (decision IN ('approved', 'blocked')),
   reason TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'automated',
+  reviewer_name TEXT,
+  reviewer_email TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE release_decisions ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'automated';
+ALTER TABLE release_decisions ADD COLUMN IF NOT EXISTS reviewer_name TEXT;
+ALTER TABLE release_decisions ADD COLUMN IF NOT EXISTS reviewer_email TEXT;
 CREATE INDEX IF NOT EXISTS evaluation_runs_created_at_idx ON evaluation_runs(created_at DESC);
 CREATE INDEX IF NOT EXISTS evaluation_results_run_id_idx ON evaluation_results(run_id);
 `;
@@ -101,7 +107,7 @@ export function createDatabaseStore(connectionString, dataset) {
       await client.query('BEGIN');
       await client.query('INSERT INTO evaluation_runs (run_id,version,dataset_version_id,mode,duration_ms,total,passed,failed,score) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)', [run.run_id,run.version,'reliability-gate-v3',run.mode,run.duration_ms,run.summary.total,run.summary.passed,run.summary.failed,run.summary.score]);
       for (const item of results) await client.query('INSERT INTO evaluation_results (run_id,case_id,answer,model,tokens,latency_ms,demo,passed,score,reason) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)', [run.run_id,item.id,item.answer,item.model,item.tokens,item.latency_ms,item.demo,item.evaluation.passed,item.evaluation.score,item.evaluation.reason]);
-      await client.query('INSERT INTO release_decisions (run_id,decision,reason) VALUES ($1,$2,$3)', [run.run_id,run.summary.failed ? 'blocked' : 'approved',run.summary.failed ? 'One or more reliability tests failed.' : 'All reliability tests passed.']);
+      await client.query('INSERT INTO release_decisions (run_id,decision,reason,source) VALUES ($1,$2,$3,$4)', [run.run_id,run.summary.failed ? 'blocked' : 'approved',run.summary.failed ? 'One or more reliability tests failed.' : 'All reliability tests passed.','automated']);
       await client.query('COMMIT');
       return true;
     } catch (error) {
@@ -119,5 +125,23 @@ export function createDatabaseStore(connectionString, dataset) {
     } catch (error) { console.error(`Database history failed (${error.code || 'query-error'})`); return {available:false,runs:[]}; }
   }
 
-  return {configured, initialize, saveEvaluation, history, close:()=>pool?.end()};
+  async function report(runId) {
+    if (!(await initialize()) || !pool) return null;
+    const runResult = await pool.query(`SELECT r.run_id,r.version,r.mode,r.duration_ms,r.total,r.passed,r.failed,r.score,r.created_at,
+      d.decision,d.reason AS decision_reason,d.source,d.reviewer_name,d.reviewer_email,d.created_at AS decision_at
+      FROM evaluation_runs r LEFT JOIN LATERAL (SELECT * FROM release_decisions WHERE run_id=r.run_id ORDER BY created_at DESC LIMIT 1) d ON true WHERE r.run_id=$1`, [runId]);
+    if (!runResult.rows[0]) return null;
+    const resultRows = await pool.query(`SELECT er.case_id,tc.question,tc.category,er.answer,er.model,er.tokens,er.latency_ms,er.demo,er.passed,er.score,er.reason FROM evaluation_results er JOIN test_cases tc ON tc.case_id=er.case_id WHERE er.run_id=$1 ORDER BY er.result_id`, [runId]);
+    return {run:runResult.rows[0],results:resultRows.rows};
+  }
+
+  async function reviewDecision(runId, input) {
+    if (!(await initialize()) || !pool) return null;
+    if (!['approved','blocked'].includes(input.decision)) throw new Error('Decision must be approved or blocked');
+    if (!input.reviewer_name || !input.reason) throw new Error('Reviewer name and reason are required');
+    await pool.query('INSERT INTO release_decisions (run_id,decision,reason,source,reviewer_name,reviewer_email) VALUES ($1,$2,$3,$4,$5,$6)', [runId,input.decision,input.reason,'human',input.reviewer_name,input.reviewer_email||null]);
+    return report(runId);
+  }
+
+  return {configured, initialize, saveEvaluation, history, report, reviewDecision, close:()=>pool?.end()};
 }

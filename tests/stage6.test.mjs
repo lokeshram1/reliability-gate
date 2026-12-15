@@ -8,6 +8,12 @@ test('schema includes all Stage 6 entities', () => {
   for (const table of ['datasets','dataset_versions','test_cases','evaluation_runs','evaluation_results','release_decisions']) assert.match(schemaSql, new RegExp(`CREATE TABLE IF NOT EXISTS ${table}`));
 });
 
+test('release decisions support human review metadata', () => {
+  assert.match(schemaSql, /reviewer_name TEXT/);
+  assert.match(schemaSql, /reviewer_email TEXT/);
+  assert.match(schemaSql, /source TEXT/);
+});
+
 test('dataset schema validation accepts valid data and rejects malformed data', () => {
   assert.equal(validateDataset(sample), true);
   assert.throws(() => validateDataset([]), /at least one/);

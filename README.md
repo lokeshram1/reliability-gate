@@ -16,6 +16,8 @@ Reliability Gate is a dependency-free frontend MVP for that release-decision wor
 - Run a GitHub Actions release gate on pull requests.
 - Compare results against an approved baseline and fail policy violations.
 - Write a summarized result to the workflow and pull request.
+- Record a human approval or block decision with reviewer and reason.
+- Generate a shareable report URL backed by persisted run evidence.
 - Export a shareable release report.
 - Edit the minimum-score gate policy.
 
@@ -38,6 +40,8 @@ The first live provider is OpenAI using `gpt-4o-mini`. Configure `MODEL_API_KEY`
 The Render backend optionally persists `evaluation_runs`, `evaluation_results`, `datasets`, `dataset_versions`, `test_cases`, and `release_decisions` in Neon PostgreSQL. Set `DATABASE_URL` only in Render environment variables. The service runs the idempotent schema in `migrations/001_initial.sql` during startup and seeds dataset version `v3`. If Neon is unavailable, evaluations continue in safe fallback mode and return `persistence: "fallback"`; no credentials are sent to the frontend.
 
 The read-only `GET /api/history` endpoint returns the latest saved runs, or `{ "available": false, "runs": [] }` when the database is not configured or temporarily unavailable.
+
+Human review is available through `POST /api/runs/:run_id/decision` with a reviewer name, optional email, decision, and reason. `GET /api/reports/:run_id` returns the persisted run, test results, latest decision, and a shareable report URL. Demo mode keeps the report UI available when persistence is unavailable.
 
 #### Setup and deployment
 
@@ -83,7 +87,7 @@ app.js                             Demo data and interactions
 2. Add workspace authentication and approval records around the persisted Postgres runs.
 3. Add a GitHub App for repository installation and protected-branch administration.
 4. Attach retrieved chunks, citations, prompts, model, tokens, latency, and cost to every test.
-5. Add human approval records and immutable report URLs.
+5. Add workspace authentication and signed immutable report URLs.
 
 ## Why it fits NextWork
 

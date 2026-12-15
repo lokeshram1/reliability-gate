@@ -48,7 +48,13 @@ CREATE TABLE IF NOT EXISTS release_decisions (
   run_id TEXT NOT NULL REFERENCES evaluation_runs(run_id) ON DELETE CASCADE,
   decision TEXT NOT NULL CHECK (decision IN ('approved', 'blocked')),
   reason TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'automated',
+  reviewer_name TEXT,
+  reviewer_email TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE release_decisions ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'automated';
+ALTER TABLE release_decisions ADD COLUMN IF NOT EXISTS reviewer_name TEXT;
+ALTER TABLE release_decisions ADD COLUMN IF NOT EXISTS reviewer_email TEXT;
 CREATE INDEX IF NOT EXISTS evaluation_runs_created_at_idx ON evaluation_runs(created_at DESC);
 CREATE INDEX IF NOT EXISTS evaluation_results_run_id_idx ON evaluation_results(run_id);
