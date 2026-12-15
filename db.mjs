@@ -29,6 +29,14 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE TABLE IF NOT EXISTS agents (
+  agent_id TEXT PRIMARY KEY,
+  workspace_id TEXT NOT NULL REFERENCES workspaces(workspace_id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  base_url TEXT,
+  model TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 CREATE TABLE IF NOT EXISTS datasets (
   dataset_id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -159,6 +167,9 @@ export function createDatabaseStore(connectionString, dataset) {
   async function logout(token) { if(pool&&token) await pool.query('DELETE FROM sessions WHERE session_id=$1',[token]); }
   async function audit(workspaceId,userId,action,entityId,metadata={}) { if(pool&&(await initialize())) await pool.query('INSERT INTO audit_events (workspace_id,user_id,action,entity_id,metadata) VALUES ($1,$2,$3,$4,$5::jsonb)',[workspaceId,userId||null,action,entityId||null,JSON.stringify(metadata)]); }
   async function auditHistory(workspaceId=defaultWorkspace) { if(!(await initialize())||!pool) return []; const result=await pool.query('SELECT action,entity_id,metadata,created_at FROM audit_events WHERE workspace_id=$1 ORDER BY created_at DESC LIMIT 50',[workspaceId]); return result.rows; }
+  async function agents(workspaceId=defaultWorkspace) { if(!(await initialize())||!pool) return {available:false,agents:[{agent_id:'demo-agent',name:'Demo evaluator',base_url:null,model:'demo-mode'}]}; const result=await pool.query('SELECT agent_id,name,base_url,model,created_at FROM agents WHERE workspace_id=$1 ORDER BY created_at DESC',[workspaceId]); return {available:true,agents:result.rows}; }
+  async function createAgent(input,context={}) { if(!(await initialize())||!pool) return {agent_id:'demo-agent',name:String(input.name||'Demo evaluator'),base_url:null,model:'demo-mode'}; const name=String(input.name||'').trim(), baseUrl=input.base_url?String(input.base_url).trim():null, model=input.model?String(input.model).trim():null; if(!name||name.length>80) throw new Error('Agent name is required and must be under 80 characters'); if(baseUrl&&!/^https:\/\//i.test(baseUrl)) throw new Error('Agent endpoint must use HTTPS'); if(model&&model.length>120) throw new Error('Model name is too long'); const agent={agent_id:`agent-${randomBytes(8).toString('hex')}`,workspace_id:context.workspaceId||defaultWorkspace,name,base_url:baseUrl,model:model||'gpt-4o-mini'}; await pool.query('INSERT INTO agents (agent_id,workspace_id,name,base_url,model) VALUES ($1,$2,$3,$4,$5)',[agent.agent_id,agent.workspace_id,agent.name,agent.base_url,agent.model]); await audit(agent.workspace_id,context.userId,'agent.created',agent.agent_id,{name:agent.name,model:agent.model}); return agent; }
+  async function getAgent(agentId,workspaceId=defaultWorkspace) { if(agentId==='demo-agent'||!(await initialize())||!pool) return {agent_id:'demo-agent',name:'Demo evaluator',base_url:null,model:'demo-mode'}; const result=await pool.query('SELECT agent_id,name,base_url,model FROM agents WHERE agent_id=$1 AND workspace_id=$2',[agentId,workspaceId]); return result.rows[0]||null; }
 
   async function saveEvaluation(run, results, context={}) {
     if (!(await initialize()) || !pool) return false;
@@ -207,5 +218,5 @@ export function createDatabaseStore(connectionString, dataset) {
     return report(runId,context.workspaceId||defaultWorkspace);
   }
 
-  return {configured, initialize, saveEvaluation, history, report, reviewDecision, register, login, session, logout, auditHistory, close:()=>pool?.end()};
+  return {configured, initialize, saveEvaluation, history, report, reviewDecision, register, login, session, logout, auditHistory, agents, createAgent, getAgent, close:()=>pool?.end()};
 }
