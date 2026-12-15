@@ -14,6 +14,12 @@ test('release decisions support human review metadata', () => {
   assert.match(schemaSql, /source TEXT/);
 });
 
+test('Stage 9 schema supports workspaces, sessions, baselines, and audit history', () => {
+  for (const table of ['workspaces','users','workspace_members','sessions','audit_events']) assert.match(schemaSql, new RegExp(`CREATE TABLE IF NOT EXISTS ${table}`));
+  assert.match(schemaSql, /baseline_score INTEGER/);
+  assert.match(schemaSql, /workspace_id TEXT/);
+});
+
 test('dataset schema validation accepts valid data and rejects malformed data', () => {
   assert.equal(validateDataset(sample), true);
   assert.throws(() => validateDataset([]), /at least one/);

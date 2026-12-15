@@ -29,6 +29,13 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Scan tracked files for credentials
+        shell: bash
+        run: |
+          if git grep -n -I -E 'sk-[A-Za-z0-9]{20,}|DATABASE_URL\s*[:=]\s*[^$\s]+|password\s*[:=]\s*["'"'][^"'"']+' -- ':!.github/workflows/reliability-gate.yml'; then
+            echo "Potential credential found in tracked files"; exit 1
+          fi
+
       - name: Run Reliability Gate
         id: gate
         continue-on-error: true

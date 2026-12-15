@@ -58,6 +58,14 @@ The `.github/workflows/reliability-gate.yml` workflow runs on pull requests targ
 
 If Render or the evaluator is unavailable, the CI script uses the deterministic demo evaluator and still applies the release policy. The summary links to the persisted `/api/history` endpoint when available.
 
+### Stage 9 production hardening
+
+Hosted deployments support optional workspace accounts through `POST /api/auth/register` and `POST /api/auth/login`. Passwords are salted and hashed with Node's built-in `scrypt`; session tokens are stored only as HTTP-only cookies or bearer tokens and are never returned in reports. Authenticated runs, reports, reviews, and audit events are scoped to the user's workspace. Anonymous access remains available for the public demo and uses the demo workspace.
+
+The backend applies request-size validation and in-memory rate limits for general requests, evaluations, and review attempts. For a multi-instance production rollout, replace the in-memory limiter with a shared Redis or provider-native limiter. `GET /api/audit` exposes the current workspace's recent review and evaluation audit trail. `GET /api/reports/:run_id?format=markdown` exports a Markdown evidence report; the dashboard's Download report button uses this endpoint.
+
+Security checks include secret-pattern scanning in CI, no client-side provider or database credentials, server-only model access, no-store API responses, workspace ownership checks on run/report access, and validation of authentication and review inputs. Use `FRONTEND_URL` on Render to restrict CORS to the deployed Vercel origin; leave it unset only for the intentionally open demo configuration.
+
 For the Vercel frontend deployment, `vercel.json` explicitly serves the dashboard assets as static files. The Node evaluation server is reserved for the later Render backend deployment.
 
 ## Backend deployment

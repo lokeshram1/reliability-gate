@@ -58,3 +58,13 @@ ALTER TABLE release_decisions ADD COLUMN IF NOT EXISTS reviewer_name TEXT;
 ALTER TABLE release_decisions ADD COLUMN IF NOT EXISTS reviewer_email TEXT;
 CREATE INDEX IF NOT EXISTS evaluation_runs_created_at_idx ON evaluation_runs(created_at DESC);
 CREATE INDEX IF NOT EXISTS evaluation_results_run_id_idx ON evaluation_results(run_id);
+-- Stage 9 hardening additions are idempotently applied by db.mjs.
+CREATE TABLE IF NOT EXISTS workspaces (workspace_id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS users (user_id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, display_name TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS workspace_members (workspace_id TEXT NOT NULL REFERENCES workspaces(workspace_id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE, role TEXT NOT NULL DEFAULT 'owner', PRIMARY KEY (workspace_id,user_id));
+CREATE TABLE IF NOT EXISTS sessions (session_id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE, workspace_id TEXT NOT NULL REFERENCES workspaces(workspace_id) ON DELETE CASCADE, expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS audit_events (audit_id BIGSERIAL PRIMARY KEY, workspace_id TEXT, user_id TEXT, action TEXT NOT NULL, entity_id TEXT, metadata JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+ALTER TABLE datasets ADD COLUMN IF NOT EXISTS workspace_id TEXT;
+ALTER TABLE evaluation_runs ADD COLUMN IF NOT EXISTS workspace_id TEXT;
+ALTER TABLE evaluation_runs ADD COLUMN IF NOT EXISTS baseline_score INTEGER;
+ALTER TABLE evaluation_runs ADD COLUMN IF NOT EXISTS baseline_version TEXT;

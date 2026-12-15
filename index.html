@@ -24,7 +24,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="learn-card"><span class="sparkle">✦</span><strong>Build with confidence</strong><p>Learn how to test AI systems before they reach users.</p><button id="learnBtn">View guide →</button></div>
-        <div class="user-row"><div class="avatar">AR</div><div><strong>Alex Rivera</strong><small>Builder account</small></div><span class="dots">•••</span></div>
+        <div class="user-row"><div class="avatar">AR</div><div><strong id="userName">Demo workspace</strong><small id="userWorkspace">Anonymous demo</small></div><button class="text-btn" id="authBtn">Sign in</button></div>
       </div>
     </aside>
 
@@ -48,6 +48,7 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
+  <dialog id="authDialog" class="auth-dialog"><form method="dialog" id="authForm"><div class="panel-top"><div><span class="eyebrow">WORKSPACE ACCESS</span><h3 id="authTitle">Sign in</h3></div><button value="cancel" class="icon-btn" aria-label="Close">×</button></div><p class="muted">Create an account to keep evaluations isolated to your workspace.</p><input id="authName" placeholder="Display name (for new account)"><input id="authEmail" type="email" placeholder="Email" required><input id="authPassword" type="password" placeholder="Password (10+ characters)" required><div class="review-actions"><button type="button" class="secondary-btn" id="authMode">Create account</button><button type="submit" class="primary-btn" id="authSubmit">Sign in</button></div><p class="form-error" id="authError"></p></form></dialog>
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
