@@ -226,6 +226,43 @@ The product differentiates through:
 
 Reliability Gate helps teams move from intuition to evidence. It gives developers a repeatable way to detect AI regressions before users experience them and gives reviewers a concise record of why a release was approved or blocked.
 
+## Future prospects
+
+Reliability Gate can grow from an evaluation MVP into a complete AI quality and release platform.
+
+### Near-term opportunities
+
+- Add GitHub App installation with automatic pull-request checks
+- Support more model providers, including Anthropic, Gemini, Azure OpenAI, and local models
+- Allow teams to import evaluation datasets from CSV, JSON, or GitHub repositories
+- Add richer citation and retrieved-context inspection
+- Add configurable policies for different environments and teams
+- Add downloadable PDF and more detailed Markdown reports
+- Add Slack, email, and pull-request notifications for blocked releases
+
+### Product expansion
+
+- Add role-based workspace permissions for developers, reviewers, and administrators
+- Add immutable audit trails for release decisions
+- Add scheduled evaluations and production regression monitoring
+- Track cost, latency, token usage, and quality trends over time
+- Add experiment comparison for prompts, models, retrieval settings, and agent tools
+- Add support for multi-step agent traces and tool-call validation
+- Add privacy controls, data-retention policies, and document redaction
+
+### Business opportunity
+
+The initial market is small AI teams, agencies, and developer-led startups that need a simple release workflow. A future paid product could offer:
+
+- A free tier for small evaluation datasets and demo projects
+- A team tier with private workspaces, history, and GitHub integration
+- A business tier with advanced policies, audit logs, SSO, and production monitoring
+- An education tier for learner-built AI applications and classroom projects
+
+### Long-term vision
+
+The long-term goal is to become the release-control layer for AI applications: a trusted system that connects code changes, evaluation evidence, human review, and deployment decisions in one workflow.
+
 ## Demo flow
 
 1. Open the dashboard.
