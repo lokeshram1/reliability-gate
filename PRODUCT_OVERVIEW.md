@@ -1,4 +1,4 @@
-# Reliability Gate — Product Overview
+# Reliability Gate Product Overview
 
 ## What is Reliability Gate?
 
