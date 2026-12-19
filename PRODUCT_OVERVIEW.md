@@ -199,6 +199,29 @@ The product differentiates through:
 - Security: server-side secrets, input validation, rate limiting, and credential scanning
 - Fallback: deterministic demo evaluator when a provider or database is unavailable
 
+## Technologies used
+
+| Area | Technology | Purpose |
+| --- | --- | --- |
+| Frontend | HTML5 | Dashboard structure and accessible page content |
+| Frontend | CSS3 | Responsive layout, light-mode design system, status colors, and interaction states |
+| Frontend | Vanilla JavaScript | Navigation, agent setup, evaluation actions, reports, and fallback behavior |
+| Backend | Node.js | HTTP API and evaluation orchestration |
+| Backend | Node.js `http` module | Lightweight API server and static asset serving |
+| AI integration | OpenAI-compatible Chat Completions API | Server-side model inference for controlled live evaluations |
+| Evaluation | Custom reliability scoring logic | Groundedness, citation, refusal, safety, and prompt-injection checks |
+| Database | PostgreSQL | Persistent agents, datasets, runs, results, decisions, users, and audit history |
+| Database hosting | Neon PostgreSQL | Hosted relational persistence for the deployed MVP |
+| Database driver | `pg` | Node.js connection pool and PostgreSQL queries |
+| Authentication | Node.js `crypto` with `scrypt` | Password hashing and secure session token generation |
+| Hosting | Vercel | Static frontend deployment with HTTPS |
+| Hosting | Render | Node.js backend deployment with HTTPS and environment variables |
+| CI/CD | GitHub Actions | Pull-request evaluation, baseline comparison, policy enforcement, and PR summaries |
+| Source control | GitHub | Repository, version history, and collaboration workflow |
+| Testing | Node.js built-in test runner | Policy, schema, fallback, and persistence test coverage |
+| Security | Server-side environment variables | Protects model and database credentials from frontend code |
+| Security | Request validation and rate limiting | Protects evaluation, authentication, and review endpoints |
+
 ## Product value
 
 Reliability Gate helps teams move from intuition to evidence. It gives developers a repeatable way to detect AI regressions before users experience them and gives reviewers a concise record of why a release was approved or blocked.
